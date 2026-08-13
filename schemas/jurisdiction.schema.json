@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://age-of-the-anathema.invalid/schemas/jurisdiction.schema.json",
+  "title": "Age of the Anathema Jurisdiction Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "status",
+    "valid_from",
+    "authority_basis",
+    "competence",
+    "territorial_scope",
+    "enforcement_reach",
+    "source_refs",
+    "decision_refs"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^JUR-[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "sovereign",
+        "territorial",
+        "municipal",
+        "ecclesiastical",
+        "judicial",
+        "commercial",
+        "colonial",
+        "corporate",
+        "customary",
+        "personal",
+        "other"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["fixed", "accepted", "provisional", "rejected", "legacy", "retired"]
+    },
+    "valid_from": { "$ref": "#/$defs/dateOrYear" },
+    "valid_to": {
+      "anyOf": [
+        { "$ref": "#/$defs/dateOrYear" },
+        { "type": "null" }
+      ],
+      "default": null
+    },
+    "authority_basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Constitutional, legal, customary, religious, military, or corporate source of authority."
+    },
+    "competence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "contract",
+          "commercial_paper",
+          "credit_and_interest",
+          "insurance",
+          "taxation",
+          "public_debt",
+          "religion_and_discipline",
+          "censorship_and_print",
+          "inheritance",
+          "family",
+          "land",
+          "labor",
+          "criminal",
+          "civil",
+          "maritime",
+          "colonial_governance",
+          "corporate_charter",
+          "military",
+          "poor_relief",
+          "education",
+          "other"
+        ]
+      }
+    },
+    "territorial_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["region_ids", "description"],
+      "properties": {
+        "region_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^REG-[A-Z0-9][A-Z0-9_-]*$" },
+          "uniqueItems": true
+        },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "population_scope": {
+      "type": "string",
+      "description": "Confessional, corporate, status, citizenship, gender, occupational, or other personal scope.",
+      "default": ""
+    },
+    "institutions": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^INST-[A-Z0-9][A-Z0-9_-]*$" },
+      "uniqueItems": true,
+      "default": []
+    },
+    "decision_rules": { "type": "string", "default": "" },
+    "appointment_and_control": { "type": "string", "default": "" },
+    "revenue_and_resources": { "type": "string", "default": "" },
+    "enforcement_reach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formal", "practical_limits", "sanctions"],
+      "properties": {
+        "formal": { "type": "string", "minLength": 1 },
+        "practical_limits": { "type": "string", "minLength": 1 },
+        "sanctions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "appeal_path": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^JUR-[A-Z0-9][A-Z0-9_-]*$" },
+      "default": []
+    },
+    "overlapping_jurisdiction_ids": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^JUR-[A-Z0-9][A-Z0-9_-]*$" },
+      "uniqueItems": true,
+      "default": []
+    },
+    "conflict_rules": { "type": "string", "default": "" },
+    "exit_and_evasion": { "type": "string", "default": "" },
+    "beneficiaries": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "default": []
+    },
+    "cost_bearers": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "default": []
+    },
+    "source_refs": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^SRC-[A-Z0-9][A-Z0-9_-]*$" },
+      "uniqueItems": true
+    },
+    "decision_refs": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^DEC-[A-Z0-9][A-Z0-9_-]*$" },
+      "uniqueItems": true
+    },
+    "notes": { "type": "string", "default": "" }
+  },
+  "$defs": {
+    "dateOrYear": {
+      "oneOf": [
+        { "type": "integer", "minimum": 1, "maximum": 2500 },
+        { "type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://age-of-the-anathema.invalid/schemas/decision.schema.json",
+  "title": "Age of the Anathema Decision Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "status",
+    "question",
+    "current_world_state_refs",
+    "most_likely_path",
+    "strongest_alternative",
+    "historical_substrate",
+    "comparative_mechanism",
+    "public_choice_analysis",
+    "selected_path",
+    "selection_reasoning",
+    "plausibility_cost",
+    "confidence",
+    "affected_entities",
+    "downstream_dependencies",
+    "owner_disposition"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^DEC-[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "awaiting_owner", "accepted", "rejected", "superseded"]
+    },
+    "question": { "type": "string", "minLength": 1 },
+    "decision_date": {
+      "anyOf": [
+        { "type": "string", "format": "date" },
+        { "type": "null" }
+      ],
+      "default": null
+    },
+    "current_world_state_refs": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^WS-[A-Z0-9][A-Z0-9_-]*$" },
+      "uniqueItems": true
+    },
+    "most_likely_path": { "type": "string", "minLength": 1 },
+    "strongest_alternative": { "type": "string", "minLength": 1 },
+    "other_options": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "default": []
+    },
+    "historical_substrate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "source_refs"],
+      "properties": {
+        "summary": { "type": "string", "minLength": 1 },
+        "source_refs": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^SRC-[A-Z0-9][A-Z0-9_-]*$" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "comparative_mechanism": { "type": "string", "minLength": 1 },
+    "public_choice_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actors", "beneficiaries", "cost_bearers", "veto_points", "information_problems", "exit_and_evasion"],
+      "properties": {
+        "actors": { "$ref": "#/$defs/stringArray" },
+        "beneficiaries": { "$ref": "#/$defs/stringArray" },
+        "cost_bearers": { "$ref": "#/$defs/stringArray" },
+        "veto_points": { "$ref": "#/$defs/stringArray" },
+        "information_problems": { "$ref": "#/$defs/stringArray" },
+        "exit_and_evasion": { "$ref": "#/$defs/stringArray" }
+      }
+    },
+    "selected_path": {
+      "type": "string",
+      "description": "May be empty until owner disposition.",
+      "default": ""
+    },
+    "selection_reasoning": { "type": "string", "minLength": 1 },
+    "creative_inventions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "default": []
+    },
+    "plausibility_cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "summary"],
+      "properties": {
+        "level": { "type": "string", "enum": ["low", "moderate", "high", "very_high"] },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "summary"],
+      "properties": {
+        "level": { "type": "string", "enum": ["low", "medium", "high"] },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "affected_entities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(REG|JUR|POL|INST|ACTOR|EVT|FLOW|SRC|AUTHOR|WS)-[A-Z0-9][A-Z0-9_-]*$"
+      },
+      "uniqueItems": true
+    },
+    "downstream_dependencies": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "canon_revisions_required": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record_id", "change"],
+        "properties": {
+          "record_id": { "type": "string", "minLength": 1 },
+          "change": { "type": "string", "minLength": 1 }
+        }
+      },
+      "default": []
+    },
+    "legacy_consulted": { "type": "boolean", "default": false },
+    "legacy_disclosure": { "type": "string", "default": "" },
+    "owner_disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "notes"],
+      "properties": {
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "revise"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "supersedes": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^DEC-[A-Z0-9][A-Z0-9_-]*$" },
+      "uniqueItems": true,
+      "default": []
+    }
+  },
+  "$defs": {
+    "stringArray": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}
